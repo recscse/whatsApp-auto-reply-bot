@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: whatsapp-auto-reply-bot
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 18.16.0
+      - key: VERIFY_TOKEN
+        sync: false
+        placeholder: "Create a secret token for Meta Webhook"
+      - key: WHATSAPP_TOKEN
+        sync: false
+        placeholder: "Your Meta Access Token"
+      - key: PHONE_NUMBER_ID
+        sync: false
+        placeholder: "Your WhatsApp Phone ID"
+      - key: API_VERSION
+        value: v19.0

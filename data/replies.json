@@ -1,0 +1,46 @@
+{
+  "hi": {
+    "type": "text",
+    "content": "Hello! 👋 Welcome to our service. How can I help you today?"
+  },
+  "hello": {
+    "type": "text",
+    "content": "Hi there! How can I assist you?"
+  },
+  "price": {
+    "type": "text",
+    "content": "Our pricing plans start at $10/month. 💰\n1. Basic: $10\n2. Pro: $29\n3. Enterprise: Contact us"
+  },
+  "demo": {
+    "type": "text",
+    "content": "We'd love to show you a demo! 🎥 Please visit https://example.com/demo to schedule one."
+  },
+  "help": {
+    "type": "interactive",
+    "content": {
+      "body": "Here are some things I can help with:",
+      "buttons": [
+        {
+          "id": "btn_price",
+          "title": "Check Prices"
+        },
+        {
+          "id": "btn_demo",
+          "title": "Book Demo"
+        },
+        {
+          "id": "btn_support",
+          "title": "Support"
+        }
+      ]
+    }
+  },
+  "thanks": {
+    "type": "text",
+    "content": "You're welcome! Happy to help. 😊"
+  },
+  "default": {
+    "type": "text",
+    "content": "Sorry, I didn't catch that. 🤖\nTry sending 'hi', 'price', 'demo', or 'help'."
+  }
+}

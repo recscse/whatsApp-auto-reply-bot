@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Bot Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans">
+    <nav class="bg-indigo-600 text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center">
+                <i class="fab fa-whatsapp mr-2 text-2xl"></i> Bot Control Center
+            </h1>
+            <div id="botStatus" class="flex items-center space-x-2">
+                <span class="text-sm">Status:</span>
+                <span id="statusIndicator" class="px-3 py-1 rounded-full text-xs font-bold bg-green-400">ACTIVE</span>
+                <button onclick="toggleBot()" class="bg-white text-indigo-600 px-4 py-1 rounded text-sm font-semibold hover:bg-gray-100">Toggle</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Configuration Section -->
+        <div class="bg-white p-6 rounded-xl shadow-md">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-gray-700">Reply Rules (JSON)</h2>
+                <button onclick="saveConfig()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition">
+                    <i class="fas fa-save mr-2"></i>Save Changes
+                </button>
+            </div>
+            <textarea id="jsonEditor" class="w-full h-[500px] font-mono text-sm p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" spellcheck="false"></textarea>
+        </div>
+
+        <!-- Logs Section -->
+        <div class="bg-white p-6 rounded-xl shadow-md flex flex-col">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-gray-700">Live Logs</h2>
+                <button onclick="fetchLogs()" class="text-gray-500 hover:text-indigo-600">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+            <div id="logArea" class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-xs h-[500px] overflow-y-auto whitespace-pre-wrap">
+                Loading logs...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let botEnabled = true;
+
+        async function fetchConfig() {
+            const res = await fetch('/api/config');
+            const data = await res.json();
+            document.getElementById('jsonEditor').value = JSON.stringify(data.replies, null, 2);
+            botEnabled = data.enabled;
+            updateStatusUI();
+        }
+
+        async function saveConfig() {
+            const jsonText = document.getElementById('jsonEditor').value;
+            try {
+                const parsed = JSON.parse(jsonText);
+                const res = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ replies: parsed })
+                });
+                if (res.ok) alert('Config saved successfully!');
+            } catch (e) {
+                alert('Invalid JSON format: ' + e.message);
+            }
+        }
+
+        async function fetchLogs() {
+            const res = await fetch('/api/logs');
+            const data = await res.json();
+            const logArea = document.getElementById('logArea');
+            logArea.textContent = data.logs;
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+
+        async function toggleBot() {
+            botEnabled = !botEnabled;
+            await fetch('/api/status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled: botEnabled })
+            });
+            updateStatusUI();
+        }
+
+        function updateStatusUI() {
+            const indicator = document.getElementById('statusIndicator');
+            indicator.textContent = botEnabled ? 'ACTIVE' : 'DISABLED';
+            indicator.className = `px-3 py-1 rounded-full text-xs font-bold ${botEnabled ? 'bg-green-400 text-white' : 'bg-red-400 text-white'}`;
+        }
+
+        // Auto-refresh logs every 5 seconds
+        setInterval(fetchLogs, 5000);
+        
+        // Initial Load
+        fetchConfig();
+        fetchLogs();
+    </script>
+</body>
+</html>
